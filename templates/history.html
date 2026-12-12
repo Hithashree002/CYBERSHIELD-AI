@@ -1,0 +1,170 @@
+{% extends "base.html" %}
+
+{% block title %}My Saved Checks - CyberShield AI{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-lg-5 py-4">
+
+    <!-- Header & Action Bar -->
+    <div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3 mb-4 border-bottom border-secondary pb-3">
+        <div>
+            <div class="d-flex align-items-center gap-2 mb-1">
+                <span class="badge badge-cyber badge-cyber-info"><i class="bi bi-lock-fill me-1"></i> Private Account</span>
+                <span class="text-secondary small">User: <strong class="text-white">{{ current_user.username }}</strong></span>
+            </div>
+            <h2 class="text-white fw-bold mb-0">My Personal Safety Check History</h2>
+            <p class="text-secondary small mb-0">All timestamps are shown in Indian Standard Time (IST, UTC+5:30).</p>
+        </div>
+
+        <div class="d-flex align-items-center gap-2">
+            {% if scans %}
+                <button type="button" class="btn btn-outline-danger btn-sm fw-bold" data-bs-toggle="modal" data-bs-target="#clearHistoryModal">
+                    <i class="bi bi-trash3 me-1"></i> Clear All History
+                </button>
+            {% endif %}
+            <a href="{{ url_for('phishing_detector') }}" class="btn btn-cyber-primary btn-sm">
+                <i class="bi bi-plus-circle me-1"></i> Check a Link
+            </a>
+            <a href="{{ url_for('message_detector') }}" class="btn btn-cyber-outline btn-sm">
+                <i class="bi bi-chat-dots me-1"></i> Check a Message
+            </a>
+        </div>
+    </div>
+
+    <!-- Filter Navigation Tabs -->
+    <div class="d-flex flex-wrap gap-2 mb-4">
+        <a href="{{ url_for('history') }}" class="btn btn-sm {% if not current_filter %}btn-cyber-primary{% else %}btn-cyber-outline{% endif %}">
+            All Checks ({{ scans|length }})
+        </a>
+        <a href="{{ url_for('history', type='url') }}" class="btn btn-sm {% if current_filter == 'url' %}btn-cyber-primary{% else %}btn-cyber-outline{% endif %}">
+            <i class="bi bi-link-45deg me-1"></i> Website Links
+        </a>
+        <a href="{{ url_for('history', type='message') }}" class="btn btn-sm {% if current_filter == 'message' %}btn-cyber-primary{% else %}btn-cyber-outline{% endif %}">
+            <i class="bi bi-chat-quote me-1"></i> Messages
+        </a>
+        <a href="{{ url_for('history', type='app') }}" class="btn btn-sm {% if current_filter == 'app' %}btn-cyber-primary{% else %}btn-cyber-outline{% endif %}">
+            <i class="bi bi-phone me-1"></i> Mobile Apps
+        </a>
+    </div>
+
+    <!-- Scans Table -->
+    {% if scans %}
+        <div class="cyber-card p-4">
+            <div class="table-responsive">
+                <table class="table-cyber">
+                    <thead>
+                        <tr>
+                            <th>Check Type</th>
+                            <th>Link or Text Checked</th>
+                            <th>Risk Score</th>
+                            <th>Safety Result</th>
+                            <th>Date & Time (IST)</th>
+                            <th class="text-end">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for scan in scans %}
+                            <tr class="cyber-row">
+                                <td>
+                                    {% if scan.scan_type == 'url' %}
+                                        <span class="badge badge-cyber badge-cyber-info"><i class="bi bi-link-45deg me-1"></i> Link</span>
+                                    {% elif scan.scan_type == 'message' %}
+                                        <span class="badge badge-cyber badge-cyber-warning"><i class="bi bi-chat-quote me-1"></i> Message</span>
+                                    {% else %}
+                                        <span class="badge badge-cyber badge-cyber-success"><i class="bi bi-phone me-1"></i> App</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <div class="text-white small text-break fw-medium" style="max-width: 420px;">
+                                        {{ scan.input_preview }}
+                                    </div>
+                                    {% if scan.details %}
+                                        <div class="small text-secondary mt-1" style="font-size: 0.8rem;">
+                                            {% if scan.scan_type == 'url' and scan.details.indicators %}
+                                                <span class="text-cyan fw-bold">Checks:</span> {{ scan.details.indicators|join(', ') }}
+                                            {% elif scan.scan_type == 'message' and scan.details.categories %}
+                                                <span class="text-warning fw-bold">Scam type:</span> {{ scan.details.categories|join(', ') }}
+                                            {% elif scan.scan_type == 'app' and scan.details.flags %}
+                                                <span class="text-danger fw-bold">Warnings:</span> {{ scan.details.flags|length }} warning signs detected
+                                            {% endif %}
+                                        </div>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <div class="d-flex align-items-center gap-2">
+                                        <div class="risk-circle risk-{{ scan.risk_category.lower() }}" style="width: 44px; height: 44px;">
+                                            <div class="risk-circle-inner">
+                                                <span class="risk-score-value fs-6">{{ scan.risk_score }}</span>
+                                            </div>
+                                        </div>
+                                        <span class="small text-secondary">/100</span>
+                                    </div>
+                                </td>
+                                <td>
+                                    {% if scan.risk_category == 'HIGH' %}
+                                        <span class="badge badge-cyber badge-cyber-danger">HIGH RISK</span>
+                                    {% elif scan.risk_category == 'MEDIUM' %}
+                                        <span class="badge badge-cyber badge-cyber-warning">MEDIUM RISK</span>
+                                    {% else %}
+                                        <span class="badge badge-cyber badge-cyber-success">LOW RISK</span>
+                                    {% endif %}
+                                </td>
+                                <td class="small text-secondary text-nowrap">
+                                    {{ scan.ist_created_at }}
+                                </td>
+                                <td class="text-end">
+                                    <form method="POST" action="{{ url_for('delete_scan', scan_id=scan.id) }}" class="d-inline" onsubmit="return confirm('Delete this record from your history?');">
+                                        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger" title="Delete record">
+                                            <i class="bi bi-trash"></i>
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    {% else %}
+        <div class="cyber-card p-5 text-center">
+            <div class="shield-icon mx-auto mb-3" style="width: 50px; height: 50px; font-size: 1.5rem; background: rgba(0, 242, 254, 0.15); color: var(--primary-cyan);">
+                <i class="bi bi-clock-history"></i>
+            </div>
+            <h4 class="text-white mb-2">No Checks Saved Yet</h4>
+            <p class="text-secondary small max-w-sm mx-auto mb-4">
+                You haven't checked any links or messages matching this category yet. When you check a website link, message, or app, the results will be saved here automatically.
+            </p>
+            <div class="d-flex justify-content-center gap-2">
+                <a href="{{ url_for('phishing_detector') }}" class="btn btn-cyber-primary btn-sm"><i class="bi bi-link-45deg me-1"></i> Check a Link</a>
+                <a href="{{ url_for('message_detector') }}" class="btn btn-cyber-outline btn-sm"><i class="bi bi-chat-dots me-1"></i> Check a Message</a>
+            </div>
+        </div>
+    {% endif %}
+
+</div>
+
+<!-- Clear History Confirmation Modal -->
+<div class="modal fade" id="clearHistoryModal" tabindex="-1" aria-labelledby="clearHistoryModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-secondary" style="background: #0f172a; color: #ffffff;">
+            <div class="modal-header border-secondary">
+                <h5 class="modal-title text-danger" id="clearHistoryModalLabel">
+                    <i class="bi bi-exclamation-triangle-fill me-2"></i> Clear Saved History
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body text-secondary">
+                Are you sure you want to delete all your saved scan records? This action cannot be undone.
+            </div>
+            <div class="modal-footer border-secondary">
+                <button type="button" class="btn btn-sm btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <form method="POST" action="{{ url_for('clear_history') }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                    <button type="submit" class="btn btn-sm btn-danger fw-bold">Yes, Delete All Records</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

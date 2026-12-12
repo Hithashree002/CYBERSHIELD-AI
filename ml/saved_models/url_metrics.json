@@ -1,0 +1,37 @@
+{
+    "model_name": "Random Forest Classifier",
+    "dataset_size": 3005,
+    "test_size": 601,
+    "accuracy": 100.0,
+    "precision": 100.0,
+    "recall": 100.0,
+    "f1_score": 100.0,
+    "confusion_matrix": {
+        "true_negatives": 540,
+        "false_positives": 0,
+        "false_negatives": 0,
+        "true_positives": 61
+    },
+    "top_features": [
+        {
+            "name": "domain_length",
+            "importance": 20.31
+        },
+        {
+            "name": "nb_hyphens",
+            "importance": 17.5
+        },
+        {
+            "name": "is_https",
+            "importance": 16.93
+        },
+        {
+            "name": "url_length",
+            "importance": 12.48
+        },
+        {
+            "name": "has_suspicious_tld",
+            "importance": 9.37
+        }
+    ]
+}

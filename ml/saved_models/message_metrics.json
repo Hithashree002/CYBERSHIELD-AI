@@ -1,0 +1,15 @@
+{
+    "model_name": "TF-IDF + Complement Naive Bayes",
+    "dataset_size": 5422,
+    "test_size": 1085,
+    "accuracy": 98.62,
+    "precision": 93.17,
+    "recall": 97.4,
+    "f1_score": 95.24,
+    "confusion_matrix": {
+        "true_negatives": 920,
+        "false_positives": 11,
+        "false_negatives": 4,
+        "true_positives": 150
+    }
+}

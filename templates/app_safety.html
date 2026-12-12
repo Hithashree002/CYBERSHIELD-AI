@@ -1,0 +1,208 @@
+{% extends "base.html" %}
+
+{% block title %}Check Mobile App - CyberShield AI{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-lg-5 py-4">
+
+    <!-- Header -->
+    <div class="mb-4 border-bottom border-secondary pb-3">
+        <div class="d-flex align-items-center gap-2 mb-1">
+            <span class="badge badge-cyber badge-cyber-info"><i class="bi bi-phone-vibrate me-1"></i> Phone Permission Checker</span>
+            <span class="badge bg-dark text-cyan">Android App Safety</span>
+        </div>
+        <h2 class="text-white fw-bold mb-1">Check Mobile App Safety</h2>
+        <p class="text-secondary small mb-0">
+            Check if an Android application asks for too many dangerous permissions (like reading your private SMS or watching your screen) that could let it steal your money or spy on you.
+        </p>
+    </div>
+
+    <!-- Form & Guidance Grid -->
+    <div class="row g-4 mb-4">
+        <div class="col-lg-8">
+            <div class="cyber-card p-4">
+                <form method="POST" action="{{ url_for('app_safety') }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-7">
+                            <label for="app_name" class="form-label text-white fw-bold small">Application Name</label>
+                            <input type="text" class="form-control form-control-cyber" id="app_name" name="app_name" placeholder="e.g. SuperFast Cleaner, QuickCash Loan, WhatsApp Pink" value="{{ app_name or '' }}" required autofocus>
+                        </div>
+                        <div class="col-md-5">
+                            <label for="source" class="form-label text-white fw-bold small">Where Did You Download It From?</label>
+                            <select class="form-select form-control-cyber" id="source" name="source">
+                                <option value="playstore">Google Play Store (Official & Verified)</option>
+                                <option value="apk_website">Downloaded from a Website (APK File)</option>
+                                <option value="telegram">Received via Telegram Channel or Group</option>
+                                <option value="sms_link">Received via SMS or WhatsApp Link</option>
+                                <option value="unknown">Unknown or Untrusted Source</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Permissions Checklist -->
+                    <div class="mb-3">
+                        <label class="form-label text-white fw-bold small mb-2">Permissions Requested by the App (Tick all that apply):</label>
+                        <div class="row g-2">
+                            <div class="col-md-6">
+                                <div class="form-check p-2 rounded border border-secondary" style="background: #091122;">
+                                    <input class="form-check-input ms-1" type="checkbox" name="permissions" value="accessibility" id="perm_accessibility">
+                                    <label class="form-check-label text-light small ms-2" for="perm_accessibility">
+                                        <strong class="text-danger">Accessibility Service (Highest Risk)</strong> <span class="text-secondary d-block" style="font-size:0.8rem;">Allows the app to read everything on your screen and tap buttons on its own</span>
+                                    </label>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-check p-2 rounded border border-secondary" style="background: #091122;">
+                                    <input class="form-check-input ms-1" type="checkbox" name="permissions" value="read_sms" id="perm_read_sms">
+                                    <label class="form-check-label text-light small ms-2" for="perm_read_sms">
+                                        <strong class="text-warning">Read SMS Messages</strong> <span class="text-secondary d-block" style="font-size:0.8rem;">Allows the app to read your secret bank OTPs</span>
+                                    </label>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-check p-2 rounded border border-secondary" style="background: #091122;">
+                                    <input class="form-check-input ms-1" type="checkbox" name="permissions" value="overlay" id="perm_overlay">
+                                    <label class="form-check-label text-light small ms-2" for="perm_overlay">
+                                        <strong class="text-warning">Display Over Other Apps</strong> <span class="text-secondary d-block" style="font-size:0.8rem;">Draws fake login screens on top of real banking apps</span>
+                                    </label>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-check p-2 rounded border border-secondary" style="background: #091122;">
+                                    <input class="form-check-input ms-1" type="checkbox" name="permissions" value="device_admin" id="perm_device_admin">
+                                    <label class="form-check-label text-light small ms-2" for="perm_device_admin">
+                                        <strong class="text-danger">Device Administrator</strong> <span class="text-secondary d-block" style="font-size:0.8rem;">Prevents you from deleting the app and can lock your phone</span>
+                                    </label>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-check p-2 rounded border border-secondary" style="background: #091122;">
+                                    <input class="form-check-input ms-1" type="checkbox" name="permissions" value="contacts" id="perm_contacts">
+                                    <label class="form-check-label text-light small ms-2" for="perm_contacts">
+                                        <strong class="text-white">Read Contacts List</strong> <span class="text-secondary d-block" style="font-size:0.8rem;">Copies your friends' and family's phone numbers</span>
+                                    </label>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-check p-2 rounded border border-secondary" style="background: #091122;">
+                                    <input class="form-check-input ms-1" type="checkbox" name="permissions" value="background_location" id="perm_location">
+                                    <label class="form-check-label text-light small ms-2" for="perm_location">
+                                        <strong class="text-white">Background Location</strong> <span class="text-secondary d-block" style="font-size:0.8rem;">Tracks where you are all the time</span>
+                                    </label>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-check p-2 rounded border border-secondary" style="background: #091122;">
+                                    <input class="form-check-input ms-1" type="checkbox" name="permissions" value="send_sms" id="perm_send_sms">
+                                    <label class="form-check-label text-light small ms-2" for="perm_send_sms">
+                                        <strong class="text-white">Send SMS Messages</strong> <span class="text-secondary d-block" style="font-size:0.8rem;">Can send paid SMS from your number without asking</span>
+                                    </label>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-check p-2 rounded border border-secondary" style="background: #091122;">
+                                    <input class="form-check-input ms-1" type="checkbox" name="permissions" value="install_unknown" id="perm_install_unknown">
+                                    <label class="form-check-label text-light small ms-2" for="perm_install_unknown">
+                                        <strong class="text-white">Install Unknown Apps</strong> <span class="text-secondary d-block" style="font-size:0.8rem;">Can secretly download other malware apps onto your phone</span>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Behavior Description -->
+                    <div class="mb-4">
+                        <label for="behavior" class="form-label text-white fw-bold small">Did the App Do Anything Strange? (Optional)</label>
+                        <input type="text" class="form-control form-control-cyber" id="behavior" name="behavior" placeholder="e.g. app icon disappeared after installing, asked to turn off Google Play Protect">
+                    </div>
+
+                    <button type="submit" class="btn btn-cyber-primary px-4">
+                        <i class="bi bi-shield-check me-2"></i> Check App Safety
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Sidebar Guidance -->
+        <div class="col-lg-4">
+            <div class="cyber-card p-4 mb-3 border-info">
+                <h6 class="text-cyan mb-2 fw-bold"><i class="bi bi-info-circle-fill me-2"></i> How This Tool Works</h6>
+                <p class="small text-secondary mb-0">
+                    This tool checks the permissions you enter against known malware patterns. It helps you see whether an app is asking for normal things or trying to gain dangerous control of your phone.
+                </p>
+            </div>
+
+            <div class="cyber-card p-4">
+                <h6 class="text-warning mb-2 fw-bold"><i class="bi bi-exclamation-triangle-fill me-2"></i> Dangerous Permission Combinations</h6>
+                <div class="small text-secondary d-flex flex-column gap-2">
+                    <div>
+                        <strong class="text-white">Accessibility + Read SMS (Banking Trojan):</strong>
+                        This is the exact combination used by fake banking apps. It lets the scammer see your screen, read your OTPs, and empty your account.
+                    </div>
+                    <div>
+                        <strong class="text-white">Downloaded APK + Device Admin:</strong>
+                        Used by predatory fake loan apps and ransomware. It locks your phone and steals your contacts to harass your family for money.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Results Section -->
+    {% if result %}
+        <div class="cyber-card p-4 mb-4 border-{{ result.badge_color }}">
+            <div class="row align-items-center g-4">
+                <div class="col-md-3 text-center">
+                    <div class="risk-circle risk-{{ result.risk_category.lower() }} mx-auto mb-2">
+                        <div class="risk-circle-inner">
+                            <span class="risk-score-value">{{ result.risk_score }}</span>
+                            <span class="risk-score-label">Risk Score</span>
+                        </div>
+                    </div>
+                    <span class="badge badge-cyber badge-cyber-{{ result.badge_color }}">
+                        {{ result.risk_category }} RISK
+                    </span>
+                </div>
+
+                <div class="col-md-9">
+                    <h4 class="text-white mb-1">Safety Assessment: {{ result.app_name }}</h4>
+                    <p class="small text-secondary mb-3">
+                        Downloaded from: <strong class="text-cyan">{{ result.source|upper }}</strong> &bull; Permissions Checked: <strong class="text-cyan">{{ result.permissions|length }}</strong>
+                    </p>
+
+                    {% if result.high_risk_flags %}
+                        <h6 class="text-danger small fw-bold mb-2">Dangerous Warning Signs Found:</h6>
+                        <ul class="list-unstyled small mb-3 d-flex flex-column gap-2">
+                            {% for flag in result.high_risk_flags %}
+                                <li class="text-white">
+                                    <i class="bi bi-exclamation-octagon-fill text-danger me-2"></i> {{ flag }}
+                                </li>
+                            {% endfor %}
+                        </ul>
+                    {% else %}
+                        <div class="alert-cyber alert-cyber-success small mb-3">
+                            <i class="bi bi-check-circle-fill me-2"></i> No dangerous permission combinations found. The app appears to have standard settings.
+                        </div>
+                    {% endif %}
+
+                    <!-- Remediation Advice -->
+                    <h6 class="text-cyan small fw-bold mb-1">What You Should Do on Your Phone:</h6>
+                    <div class="small text-secondary">
+                        {% if result.risk_category == 'HIGH' %}
+                            <strong class="text-danger">WE RECOMMEND DELETING THIS APP IMMEDIATELY:</strong>
+                            Open your phone's <strong>Settings</strong> &rarr; <strong>Apps</strong> &rarr; Find <code>{{ result.app_name }}</code> &rarr; Tap <strong>Force Stop</strong> &rarr; Tap <strong>Uninstall</strong>. If the app has Device Admin enabled, first go to <strong>Settings</strong> &rarr; <strong>Security</strong> &rarr; <strong>Device Admin Apps</strong> and turn it off.
+                        {% elif result.risk_category == 'MEDIUM' %}
+                            Turn off unnecessary permissions. Open your phone's <strong>Settings</strong> &rarr; <strong>Apps</strong> &rarr; <code>{{ result.app_name }}</code> &rarr; <strong>Permissions</strong> &rarr; Turn off SMS and Location access.
+                        {% else %}
+                            These permissions look normal. Always download apps only from the official Google Play Store to stay safe.
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    {% endif %}
+
+</div>
+{% endblock %}

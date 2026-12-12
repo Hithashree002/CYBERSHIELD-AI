@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="{{ csrf_token }}">
+    <title>{% block title %}{{ app_name }} - {{ tagline }}{% endblock %}</title>
+    
+    <!-- Bootstrap 5 CSS & Icons CDN -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    
+    <!-- Google Fonts Inter & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+    
+    <!-- Custom CyberShield AI Stylesheet -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+    <!-- Professional Light-Coloured Navigation Bar (High Contrast) -->
+    <nav class="navbar navbar-expand-lg navbar-cyber">
+        <div class="container-fluid px-lg-5">
+            <a class="brand-shield" href="{{ url_for('index') }}">
+                <div class="shield-icon">
+                    <i class="bi bi-shield-lock-fill"></i>
+                </div>
+                <span class="brand-text">CyberShield<span class="brand-tag">AI</span></span>
+            </a>
+
+            <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#cyberNavbar" aria-controls="cyberNavbar" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <div class="collapse navbar-collapse" id="cyberNavbar">
+                <ul class="navbar-nav me-auto mb-2 mb-lg-0 ms-lg-4">
+                    <li class="nav-item">
+                        <a class="nav-link nav-link-cyber {% if request.endpoint == 'index' %}active{% endif %}" href="{{ url_for('index') }}">
+                            <i class="bi bi-house-door me-1"></i> Home
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link nav-link-cyber {% if request.endpoint == 'phishing_detector' %}active{% endif %}" href="{{ url_for('phishing_detector') }}">
+                            <i class="bi bi-link-45deg me-1"></i> Check Website Link
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link nav-link-cyber {% if request.endpoint == 'message_detector' %}active{% endif %}" href="{{ url_for('message_detector') }}">
+                            <i class="bi bi-chat-left-dots me-1"></i> Check Scam Message
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link nav-link-cyber {% if request.endpoint == 'digital_arrest' %}active{% endif %}" href="{{ url_for('digital_arrest') }}">
+                            <i class="bi bi-exclamation-triangle-fill text-warning me-1"></i> Digital Arrest Practice
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link nav-link-cyber {% if request.endpoint == 'app_safety' %}active{% endif %}" href="{{ url_for('app_safety') }}">
+                            <i class="bi bi-phone me-1"></i> Check Mobile App
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link nav-link-cyber {% if request.endpoint == 'quiz' %}active{% endif %}" href="{{ url_for('quiz') }}">
+                            <i class="bi bi-patch-question me-1"></i> Safety Quiz
+                        </a>
+                    </li>
+                </ul>
+
+                <div class="d-flex align-items-center gap-2 mt-3 mt-lg-0">
+                    {% if current_user.is_authenticated %}
+                        <a href="{{ url_for('dashboard') }}" class="nav-link-cyber text-primary fw-bold me-2">
+                            <i class="bi bi-speedometer2 me-1"></i> My Dashboard
+                        </a>
+                        <a href="{{ url_for('history') }}" class="btn btn-sm btn-cyber-outline">
+                            <i class="bi bi-clock-history me-1"></i> My Scan History
+                        </a>
+                        <div class="dropdown">
+                            <button class="btn btn-sm btn-cyber-outline dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                <i class="bi bi-person-circle text-primary me-1"></i> {{ current_user.username }}
+                            </button>
+                            <ul class="dropdown-menu dropdown-menu-end shadow">
+                                <li><span class="dropdown-item-text small">Signed in as <strong>{{ current_user.email }}</strong></span></li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li><a class="dropdown-item" href="{{ url_for('dashboard') }}"><i class="bi bi-speedometer2 me-2"></i> Dashboard</a></li>
+                                <li><a class="dropdown-item" href="{{ url_for('history') }}"><i class="bi bi-clock-history me-2"></i> Saved Scans</a></li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li><a class="dropdown-item text-danger" href="{{ url_for('logout') }}"><i class="bi bi-box-arrow-right me-2"></i> Log Out</a></li>
+                            </ul>
+                        </div>
+                    {% else %}
+                        <a href="{{ url_for('login') }}" class="btn btn-sm btn-cyber-outline">
+                            <i class="bi bi-box-arrow-in-right me-1"></i> Log In
+                        </a>
+                        <a href="{{ url_for('register') }}" class="btn btn-sm btn-cyber-primary">
+                            <i class="bi bi-shield-plus me-1"></i> Get Started
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Notification Alerts -->
+    <div class="container-fluid px-lg-5 mt-3">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert-cyber alert-cyber-{{ category if category != 'message' else 'info' }} d-flex align-items-center justify-content-between" role="alert">
+                        <div class="d-flex align-items-center">
+                            {% if category == 'success' %}
+                                <i class="bi bi-check-circle-fill me-2 fs-5 text-success"></i>
+                            {% elif category == 'danger' %}
+                                <i class="bi bi-exclamation-octagon-fill me-2 fs-5 text-danger"></i>
+                            {% elif category == 'warning' %}
+                                <i class="bi bi-exclamation-triangle-fill me-2 fs-5 text-warning"></i>
+                            {% else %}
+                                <i class="bi bi-info-circle-fill me-2 fs-5 text-info"></i>
+                            {% endif %}
+                            <span class="fw-semibold">{{ message }}</span>
+                        </div>
+                        <button type="button" class="btn-close btn-close-white ms-3" onclick="this.parentElement.remove()"></button>
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+    </div>
+
+    <!-- Main Content Container -->
+    <main class="flex-grow-1">
+        {% if error_code %}
+            <div class="container py-5 text-center">
+                <div class="cyber-card p-5 max-w-lg mx-auto">
+                    <div class="text-danger fs-1 mb-3"><i class="bi bi-shield-x"></i></div>
+                    <h2 class="text-white mb-2">{{ error_code }} - Page Not Available</h2>
+                    <p class="text-secondary mb-4">{{ error_message }}</p>
+                    <a href="{{ url_for('index') }}" class="btn btn-cyber-primary"><i class="bi bi-house me-2"></i> Go Back Home</a>
+                </div>
+            </div>
+        {% else %}
+            {% block content %}{% endblock %}
+        {% endif %}
+    </main>
+
+    <!-- Professional Footer with High Contrast -->
+    <footer class="footer-cyber">
+        <div class="container-fluid px-lg-5">
+            <div class="row g-4 mb-4">
+                <div class="col-lg-4 col-md-6">
+                    <div class="d-flex align-items-center gap-2 mb-2">
+                        <div class="shield-icon" style="width:28px; height:28px; font-size:0.9rem; border-radius:6px; background:var(--gradient-accent); display:flex; align-items:center; justify-content:center; color:#070b14;">
+                            <i class="bi bi-shield-lock-fill"></i>
+                        </div>
+                        <strong class="text-white fs-5">CyberShield AI</strong>
+                    </div>
+                    <p class="small text-secondary mb-3">
+                        CyberShield AI is an intelligent online safety assistant. It uses smart artificial intelligence to help you spot fake websites, block scam messages, avoid phone extortion tricks, and keep your personal data safe.
+                    </p>
+                    <div class="small text-light">
+                        <i class="bi bi-clock-history me-1 text-cyan"></i> Current Time (IST): <strong>{{ current_time_ist }}</strong>
+                    </div>
+                </div>
+
+                <div class="col-lg-2 col-md-6">
+                    <h6 class="text-white text-uppercase fw-bold mb-3">Safety Tools</h6>
+                    <ul class="list-unstyled small mb-0 d-flex flex-column gap-2">
+                        <li><a href="{{ url_for('phishing_detector') }}"><i class="bi bi-chevron-right text-cyan me-1"></i> Check Website Link</a></li>
+                        <li><a href="{{ url_for('message_detector') }}"><i class="bi bi-chevron-right text-cyan me-1"></i> Check Scam Message</a></li>
+                        <li><a href="{{ url_for('app_safety') }}"><i class="bi bi-chevron-right text-cyan me-1"></i> Check Mobile App</a></li>
+                        <li><a href="{{ url_for('quiz') }}"><i class="bi bi-chevron-right text-cyan me-1"></i> Safety Quiz</a></li>
+                    </ul>
+                </div>
+
+                <div class="col-lg-3 col-md-6">
+                    <h6 class="text-white text-uppercase fw-bold mb-3">Safety Guides & Help</h6>
+                    <ul class="list-unstyled small mb-0 d-flex flex-column gap-2">
+                        <li><a href="{{ url_for('digital_arrest') }}"><i class="bi bi-shield-alert text-warning me-1"></i> Digital Arrest Practice</a></li>
+                        <li><a href="https://cybercrime.gov.in" target="_blank" rel="noopener"><i class="bi bi-box-arrow-up-right me-1"></i> National Cyber Crime Portal</a></li>
+                        <li><span class="text-warning fw-bold"><i class="bi bi-telephone-fill me-1"></i> Cyber Helpline: Call 1930 (Free)</span></li>
+                    </ul>
+                </div>
+
+                <div class="col-lg-3 col-md-6">
+                    <h6 class="text-white text-uppercase fw-bold mb-3">Your Account</h6>
+                    <ul class="list-unstyled small mb-0 d-flex flex-column gap-2">
+                        {% if current_user.is_authenticated %}
+                            <li><a href="{{ url_for('dashboard') }}"><i class="bi bi-speedometer2 text-cyan me-1"></i> My Dashboard</a></li>
+                            <li><a href="{{ url_for('history') }}"><i class="bi bi-clock-history text-cyan me-1"></i> My Saved Scans</a></li>
+                            <li><a href="{{ url_for('logout') }}"><i class="bi bi-box-arrow-right text-danger me-1"></i> Log Out</a></li>
+                        {% else %}
+                            <li><a href="{{ url_for('login') }}"><i class="bi bi-box-arrow-in-right text-cyan me-1"></i> Sign In</a></li>
+                            <li><a href="{{ url_for('register') }}"><i class="bi bi-person-plus text-cyan me-1"></i> Create Free Account</a></li>
+                            <li><a href="{{ url_for('forgot_password') }}"><i class="bi bi-key text-cyan me-1"></i> Forgot Password</a></li>
+                        {% endif %}
+                    </ul>
+                </div>
+            </div>
+
+            <hr class="border-secondary opacity-25">
+
+            <div class="d-flex flex-column flex-md-row align-items-center justify-content-between pt-2 small text-secondary">
+                <div>
+                    &copy; 2026 <strong>CyberShield AI</strong>. Your Intelligent Digital Safety Companion.
+                </div>
+                <div class="mt-2 mt-md-0">
+                    <span class="badge bg-dark border border-secondary text-cyan">AI-Powered Safety</span>
+                    <span class="badge bg-dark border border-secondary text-success ms-1"><i class="bi bi-shield-check me-1"></i> Active Protection</span>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Bootstrap 5 Bundle JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Custom CyberShield JS -->
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>

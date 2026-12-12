@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+
+{% block title %}Create Free Account - CyberShield AI{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-5 col-md-7">
+            <div class="cyber-card p-4 p-md-5">
+                <div class="text-center mb-4">
+                    <div class="shield-icon mx-auto mb-3" style="width: 50px; height: 50px; font-size: 1.5rem;">
+                        <i class="bi bi-shield-plus"></i>
+                    </div>
+                    <h3 class="text-white fw-bold mb-1">Create Your Free Account</h3>
+                    <p class="text-secondary small">Keep your own private history of checked links, messages, and quiz scores.</p>
+                </div>
+
+                <form method="POST" action="{{ url_for('register') }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+                    <div class="mb-3">
+                        <label for="username" class="form-label text-white small fw-bold">Choose a Username</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-dark border-secondary text-cyan"><i class="bi bi-person-badge"></i></span>
+                            <input type="text" class="form-control form-control-cyber" id="username" name="username" placeholder="e.g. rahul_gupta" minlength="3" maxlength="30" required autofocus>
+                        </div>
+                        <div class="form-text text-secondary small">Use 3 to 30 letters, numbers, or underscores.</div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="email" class="form-label text-white small fw-bold">Your Email Address</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-dark border-secondary text-cyan"><i class="bi bi-envelope"></i></span>
+                            <input type="email" class="form-control form-control-cyber" id="email" name="email" placeholder="name@example.com" required>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="password" class="form-label text-white small fw-bold">Create a Password</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-dark border-secondary text-cyan"><i class="bi bi-lock"></i></span>
+                            <input type="password" class="form-control form-control-cyber" id="password" name="password" placeholder="At least 8 characters" minlength="8" required>
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label for="confirm_password" class="form-label text-white small fw-bold">Type Password Again to Confirm</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-dark border-secondary text-cyan"><i class="bi bi-lock-fill"></i></span>
+                            <input type="password" class="form-control form-control-cyber" id="confirm_password" name="confirm_password" placeholder="Re-type your password" minlength="8" required>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-cyber-primary w-100 py-2">
+                        <i class="bi bi-shield-check me-2"></i> Create Free Account
+                    </button>
+                </form>
+
+                <div class="text-center mt-4 pt-3 border-top border-secondary">
+                    <span class="text-secondary small">Already have an account?</span>
+                    <a href="{{ url_for('login') }}" class="text-cyan small fw-bold ms-1">Sign In Instead</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

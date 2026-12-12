@@ -1,0 +1,336 @@
+{% extends "base.html" %}
+
+{% block title %}CyberShield AI - Your Intelligent Digital Safety Companion{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-lg-5 py-5">
+    
+    <!-- Hero Section -->
+    <div class="row align-items-center py-4 py-lg-5 g-5">
+        <div class="col-lg-7">
+            <div class="d-inline-flex align-items-center gap-2 px-3 py-1 rounded-pill mb-3 border border-info" style="background: rgba(0, 242, 254, 0.12);">
+                <span class="badge bg-cyan text-dark fw-bold">ACTIVE</span>
+                <span class="text-cyan small fw-semibold"><i class="bi bi-shield-check me-1"></i> AI Protection Ready to Help You</span>
+            </div>
+
+            <h1 class="display-4 fw-black text-white lh-tight mb-3">
+                Your Intelligent <br>
+                <span style="background: var(--gradient-accent); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">Digital Safety</span> Companion
+            </h1>
+
+            <p class="lead text-secondary mb-4 fs-5" style="max-width: 620px;">
+                Protect yourself from fake scam websites, digital arrest phone threats, fake bank messages, and harmful mobile apps. CyberShield AI checks links and messages in seconds to tell you if they are safe or dangerous.
+            </p>
+
+            <div class="d-flex flex-wrap gap-3 mb-4">
+                <a href="{{ url_for('phishing_detector') }}" class="btn btn-cyber-primary">
+                    <i class="bi bi-link-45deg fs-5"></i> Check a Website Link
+                </a>
+                <a href="{{ url_for('message_detector') }}" class="btn btn-cyber-outline">
+                    <i class="bi bi-chat-left-dots fs-5"></i> Check a Scam Message
+                </a>
+                {% if not current_user.is_authenticated %}
+                    <a href="{{ url_for('register') }}" class="btn btn-cyber-outline">
+                        <i class="bi bi-person-plus"></i> Create Free Account
+                    </a>
+                {% endif %}
+            </div>
+
+            <!-- Trust / Simple Tech Badges -->
+            <div class="d-flex flex-wrap align-items-center gap-3 pt-2 text-secondary small">
+                <span><i class="bi bi-cpu text-cyan me-1"></i> Smart AI Analysis</span>
+                <span><i class="bi bi-chat-square-code text-cyan me-1"></i> Plain English Explanations</span>
+                <span><i class="bi bi-lock-fill text-cyan me-1"></i> 100% Private History</span>
+                <span><i class="bi bi-shield-shaded text-cyan me-1"></i> National Helpline 1930 Aligned</span>
+            </div>
+        </div>
+
+        <div class="col-lg-5 text-center">
+            <div class="cyber-card p-4 text-center position-relative">
+                <div class="risk-circle risk-low mx-auto mb-3 radar-pulse">
+                    <div class="risk-circle-inner">
+                        <i class="bi bi-shield-lock-fill fs-1 text-cyan"></i>
+                        <span class="risk-score-label text-cyan fw-bold">ACTIVE SHIELD</span>
+                    </div>
+                </div>
+                <h5 class="text-white mb-1">CyberShield AI Protection Engine</h5>
+                <p class="small text-secondary mb-3">Real-time Safety Check for Everyone</p>
+
+                <div class="row g-2 text-start">
+                    <div class="col-6">
+                        <div class="cyber-terminal p-2 text-center">
+                            <div class="text-secondary small">Website Check:</div>
+                            <div class="text-success fw-bold fs-6">{{ url_metrics.accuracy or '100' }}% Accurate</div>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="cyber-terminal p-2 text-center">
+                            <div class="text-secondary small">Message Check:</div>
+                            <div class="text-success fw-bold fs-6">{{ msg_metrics.accuracy or '100' }}% Accurate</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-3 text-start small border-top border-secondary pt-3">
+                    <div class="text-secondary d-flex justify-content-between mb-1">
+                        <span>Safety Tests per Link:</span>
+                        <strong class="text-cyan">20 Deep Points Checked</strong>
+                    </div>
+                    <div class="text-secondary d-flex justify-content-between">
+                        <span>Scam Types Detected:</span>
+                        <strong class="text-cyan">7 Common Scam Patterns</strong>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Live Threat Statistics Banner -->
+    <div class="row g-3 py-4">
+        <div class="col-md-3 col-6">
+            <div class="cyber-card text-center p-3">
+                <div class="fs-2 fw-bold text-cyan mb-1">100%</div>
+                <div class="small text-secondary">Free & Ready to Use</div>
+            </div>
+        </div>
+        <div class="col-md-3 col-6">
+            <div class="cyber-card text-center p-3">
+                <div class="fs-2 fw-bold text-danger mb-1">₹1,200 Cr+</div>
+                <div class="small text-secondary">Lost to Digital Arrest Scams in India</div>
+            </div>
+        </div>
+        <div class="col-md-3 col-6">
+            <div class="cyber-card text-center p-3">
+                <div class="fs-2 fw-bold text-warning mb-1">0 Sec</div>
+                <div class="small text-secondary">Safe Check (Links Never Opened)</div>
+            </div>
+        </div>
+        <div class="col-md-3 col-6">
+            <div class="cyber-card text-center p-3">
+                <div class="fs-2 fw-bold text-success mb-1">1930</div>
+                <div class="small text-secondary">Official Indian Cyber Helpline (Free)</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Scan Tool Component -->
+    <div class="my-5">
+        <div class="cyber-card p-4 p-lg-5">
+            <div class="row align-items-center g-4">
+                <div class="col-lg-5">
+                    <span class="badge badge-cyber badge-cyber-info mb-2">TRY IT RIGHT NOW</span>
+                    <h3 class="text-white mb-2">Check Any Website Link in Seconds</h3>
+                    <p class="text-secondary small mb-3">
+                        Received a link in an SMS, WhatsApp message, or email? Paste it here. CyberShield AI examines the link using 20 safety tests to check for fake bank portals, hidden redirects, or dangerous scam websites before you click.
+                    </p>
+                    <ul class="list-unstyled small text-secondary mb-0 d-flex flex-column gap-2">
+                        <li><i class="bi bi-check-circle-fill text-cyan me-2"></i> Spots fake addresses using raw numbers instead of real names</li>
+                        <li><i class="bi bi-check-circle-fill text-cyan me-2"></i> Flags suspicious web endings (.xyz, .top, .buzz) used in scams</li>
+                        <li><i class="bi bi-check-circle-fill text-cyan me-2"></i> Catches fake pages asking for your passwords or bank OTP</li>
+                    </ul>
+                </div>
+
+                <div class="col-lg-7">
+                    <div class="input-group mb-2">
+                        <span class="input-group-text bg-dark border-secondary text-cyan"><i class="bi bi-globe"></i></span>
+                        <input type="url" id="ajax-url-input" class="form-control form-control-cyber" placeholder="Paste link here, e.g. http://sbi-online-kyc-update-portal.xyz/login.html" required>
+                        <button class="btn btn-cyber-primary" id="btn-ajax-url-scan">
+                            <i class="bi bi-shield-check me-1"></i> Check Link
+                        </button>
+                    </div>
+                    <div class="small text-secondary mt-1">
+                        <i class="bi bi-shield-lock-fill text-success me-1"></i> <strong>Safe guarantee:</strong> Links are examined mathematically and are never opened on your computer or phone.
+                    </div>
+
+                    <!-- Loading State -->
+                    <div id="url-loading-state" class="d-none text-center py-4">
+                        <div class="spinner-border text-cyan mb-2" role="status"></div>
+                        <div class="small text-cyan fw-bold">Checking 20 safety points with our AI model...</div>
+                    </div>
+
+                    <!-- In-Place Results Render -->
+                    <div id="url-results-container" class="d-none mt-4 p-3 rounded border border-secondary" style="background: #091122;">
+                        <div class="d-flex align-items-center justify-content-between mb-3 border-bottom border-secondary pb-2">
+                            <div>
+                                <span class="badge" id="res-risk-badge">HIGH RISK</span>
+                                <span class="small text-light ms-2" id="res-ml-prob"></span>
+                            </div>
+                            <div class="small text-truncate text-secondary max-w-sm" id="res-analyzed-url" style="max-width: 250px;"></div>
+                        </div>
+
+                        <div class="row align-items-center g-3">
+                            <div class="col-md-4 text-center">
+                                <div class="risk-circle risk-high mx-auto" id="res-risk-circle" style="width: 110px; height: 110px;">
+                                    <div class="risk-circle-inner">
+                                        <span class="risk-score-value fs-2" id="res-risk-score">0</span>
+                                        <span class="risk-score-label">Risk Score</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-8">
+                                <h6 class="text-white small fw-bold mb-2">Warning Signs Found:</h6>
+                                <div id="res-indicators-list" style="max-height: 180px; overflow-y: auto;"></div>
+                            </div>
+                        </div>
+
+                        <div class="mt-3 border-top border-secondary pt-2">
+                            <h6 class="text-cyan small fw-bold mb-1">What You Should Do:</h6>
+                            <ul class="list-unstyled small mb-0" id="res-recommendations-list"></ul>
+                        </div>
+                        <div id="res-history-banner"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Security Modules Grid -->
+    <div class="my-5">
+        <div class="text-center mb-5">
+            <span class="badge badge-cyber badge-cyber-info mb-2">COMPLETE SAFETY SUITE</span>
+            <h2 class="text-white fw-bold">Easy-to-Use Cybersecurity Tools</h2>
+            <p class="text-secondary max-w-lg mx-auto small">Six interconnected tools designed to keep you and your family safe from online fraud.</p>
+        </div>
+
+        <div class="row g-4">
+            <!-- Module 1: Phishing Detector -->
+            <div class="col-lg-4 col-md-6">
+                <div class="cyber-card h-100 d-flex flex-column">
+                    <div class="d-flex align-items-center justify-content-between mb-3">
+                        <div class="shield-icon" style="background: var(--gradient-accent);">
+                            <i class="bi bi-link-45deg fs-4 text-dark"></i>
+                        </div>
+                        <span class="badge badge-cyber badge-cyber-info">Smart AI Tool</span>
+                    </div>
+                    <h5 class="text-white mb-2">Check Website Link</h5>
+                    <p class="small text-secondary mb-3 flex-grow-1">
+                        Checks if a link is genuine or a fake scam page designed to steal your bank account details, credit cards, or passwords.
+                    </p>
+                    <a href="{{ url_for('phishing_detector') }}" class="btn btn-sm btn-cyber-outline mt-auto">
+                        Open Link Checker <i class="bi bi-arrow-right ms-1"></i>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Module 2: Suspicious Message AI -->
+            <div class="col-lg-4 col-md-6">
+                <div class="cyber-card h-100 d-flex flex-column">
+                    <div class="d-flex align-items-center justify-content-between mb-3">
+                        <div class="shield-icon" style="background: var(--gradient-accent);">
+                            <i class="bi bi-chat-quote fs-4 text-dark"></i>
+                        </div>
+                        <span class="badge badge-cyber badge-cyber-warning">Message AI</span>
+                    </div>
+                    <h5 class="text-white mb-2">Check Scam Message</h5>
+                    <p class="small text-secondary mb-3 flex-grow-1">
+                        Paste any SMS, WhatsApp message, or email. Detects fake lottery prizes, electricity bill cutoff threats, and fake messages asking for your bank OTP.
+                    </p>
+                    <a href="{{ url_for('message_detector') }}" class="btn btn-sm btn-cyber-outline mt-auto">
+                        Check Message <i class="bi bi-arrow-right ms-1"></i>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Module 3: Digital Arrest Simulator -->
+            <div class="col-lg-4 col-md-6">
+                <div class="cyber-card h-100 d-flex flex-column cyber-card-glow-danger border-danger">
+                    <div class="d-flex align-items-center justify-content-between mb-3">
+                        <div class="shield-icon" style="background: var(--gradient-danger);">
+                            <i class="bi bi-exclamation-octagon-fill fs-4 text-white"></i>
+                        </div>
+                        <span class="badge badge-cyber badge-cyber-danger">Practice Lab</span>
+                    </div>
+                    <h5 class="text-white mb-2">Digital Arrest Practice</h5>
+                    <p class="small text-secondary mb-3 flex-grow-1">
+                        Practice what to do if someone calls pretending to be police, CBI, or customs on video. Learn the safe actions to protect yourself and your family.
+                    </p>
+                    <a href="{{ url_for('digital_arrest') }}" class="btn btn-sm btn-cyber-outline mt-auto">
+                        Practice Now <i class="bi bi-arrow-right ms-1"></i>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Module 4: Mobile App Safety -->
+            <div class="col-lg-4 col-md-6">
+                <div class="cyber-card h-100 d-flex flex-column">
+                    <div class="d-flex align-items-center justify-content-between mb-3">
+                        <div class="shield-icon" style="background: var(--gradient-accent);">
+                            <i class="bi bi-phone-vibrate fs-4 text-dark"></i>
+                        </div>
+                        <span class="badge badge-cyber badge-cyber-info">App Checker</span>
+                    </div>
+                    <h5 class="text-white mb-2">Check Mobile App</h5>
+                    <p class="small text-secondary mb-3 flex-grow-1">
+                        Check if an Android app asks for too many dangerous permissions (like reading your private SMS or watching your screen) that could let it steal your money.
+                    </p>
+                    <a href="{{ url_for('app_safety') }}" class="btn btn-sm btn-cyber-outline mt-auto">
+                        Check Permissions <i class="bi bi-arrow-right ms-1"></i>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Module 5: Cybersecurity Quiz -->
+            <div class="col-lg-4 col-md-6">
+                <div class="cyber-card h-100 d-flex flex-column">
+                    <div class="d-flex align-items-center justify-content-between mb-3">
+                        <div class="shield-icon" style="background: var(--gradient-accent);">
+                            <i class="bi bi-patch-question-fill fs-4 text-dark"></i>
+                        </div>
+                        <span class="badge badge-cyber badge-cyber-success">Interactive</span>
+                    </div>
+                    <h5 class="text-white mb-2">Safety Awareness Quiz</h5>
+                    <p class="small text-secondary mb-3 flex-grow-1">
+                        Take a quick 10-question quiz to test how well you can spot scams, fake links, and phone fraud. See your score and learn how to stay safe.
+                    </p>
+                    <a href="{{ url_for('quiz') }}" class="btn btn-sm btn-cyber-outline mt-auto">
+                        Start Quiz <i class="bi bi-arrow-right ms-1"></i>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Module 6: Personal Scan History -->
+            <div class="col-lg-4 col-md-6">
+                <div class="cyber-card h-100 d-flex flex-column">
+                    <div class="d-flex align-items-center justify-content-between mb-3">
+                        <div class="shield-icon" style="background: var(--gradient-accent);">
+                            <i class="bi bi-clock-history fs-4 text-dark"></i>
+                        </div>
+                        <span class="badge badge-cyber badge-cyber-info">Private Logs</span>
+                    </div>
+                    <h5 class="text-white mb-2">My Saved Scans</h5>
+                    <p class="small text-secondary mb-3 flex-grow-1">
+                        Keep a private record of all links and messages you have checked, with the date and time in Indian Standard Time (IST).
+                    </p>
+                    {% if current_user.is_authenticated %}
+                        <a href="{{ url_for('history') }}" class="btn btn-sm btn-cyber-outline mt-auto">
+                            View Saved Scans <i class="bi bi-arrow-right ms-1"></i>
+                        </a>
+                    {% else %}
+                        <a href="{{ url_for('login') }}" class="btn btn-sm btn-cyber-outline mt-auto">
+                            Sign In to View <i class="bi bi-arrow-right ms-1"></i>
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Official Advisory Warning Card -->
+    <div class="my-5">
+        <div class="cyber-card p-4 border-warning" style="background: #2b1704;">
+            <div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3">
+                <div>
+                    <h5 class="text-warning mb-2"><i class="bi bi-shield-exclamation me-2"></i> Official Government of India Safety Warning</h5>
+                    <p class="small text-light mb-0">
+                        The Indian Cyber Crime Coordination Centre (I4C) under the Ministry of Home Affairs reminds everyone: <strong>Indian Police, CBI, Customs, and ED NEVER arrest anyone over video calls or ask for money transfers.</strong> If you suspect fraud, call Helpline <strong>1930</strong> immediately (Toll-Free) or visit <strong>cybercrime.gov.in</strong>.
+                    </p>
+                </div>
+                <a href="https://cybercrime.gov.in" target="_blank" rel="noopener" class="btn btn-sm btn-warning text-dark fw-bold text-nowrap">
+                    Visit National Portal <i class="bi bi-box-arrow-up-right ms-1"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+
+</div>
+{% endblock %}

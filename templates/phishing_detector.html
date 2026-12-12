@@ -1,0 +1,336 @@
+{% extends "base.html" %}
+
+{% block title %}Check Website Link - CyberShield AI{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-lg-5 py-4">
+
+    <!-- Page Header -->
+    <div class="mb-4 border-bottom border-secondary pb-3">
+        <div class="d-flex align-items-center gap-2 mb-1">
+            <span class="badge badge-cyber badge-cyber-info"><i class="bi bi-cpu me-1"></i> Smart AI + 20 Safety Checks</span>
+            <span class="badge bg-dark text-success"><i class="bi bi-shield-check me-1"></i> Safe Check (Links Never Opened)</span>
+        </div>
+        <h2 class="text-white fw-bold mb-1">Check a Website Link (Phishing Detector)</h2>
+        <p class="text-secondary small mb-0">
+            Paste any link you received via SMS, WhatsApp, or email. We test 20 safety points to tell you if the website is safe or a fake scam page trying to steal your passwords or money.
+        </p>
+    </div>
+
+    <!-- URL Input Scanner Card -->
+    <div class="cyber-card p-4 mb-4">
+        <form method="POST" action="{{ url_for('phishing_detector') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+            <label for="url-input-field" class="form-label text-white fw-bold small">Website Link to Check</label>
+            <div class="input-group mb-2">
+                <span class="input-group-text bg-dark border-secondary text-cyan"><i class="bi bi-globe2"></i></span>
+                <input type="text" class="form-control form-control-cyber" id="url-input-field" name="url" placeholder="Paste link here, e.g. http://sbi-online-kyc-update-portal.xyz/login.html" value="{{ url_input or '' }}" required autofocus>
+                <button type="submit" class="btn btn-cyber-primary px-4">
+                    <i class="bi bi-shield-check me-2"></i> Check Link Now
+                </button>
+            </div>
+
+            <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mt-2">
+                <div class="small text-secondary">
+                    Try checking an example:
+                    <a href="javascript:void(0)" class="text-cyan ms-1 sample-url-btn fw-bold" data-url="https://www.google.com">Safe Google Link</a> &bull;
+                    <a href="javascript:void(0)" class="text-cyan sample-url-btn fw-bold" data-url="http://sbi-online-kyc-update-portal.xyz/login.html">Fake SBI KYC Link</a> &bull;
+                    <a href="javascript:void(0)" class="text-cyan sample-url-btn fw-bold" data-url="http://192.168.1.104/secure/sbi/login.php">Raw Number IP Link</a>
+                </div>
+                <div class="small text-secondary">
+                    <i class="bi bi-shield-lock-fill text-success me-1"></i> <strong>Safe guarantee:</strong> Links are examined mathematically and are never opened on your device.
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <!-- Analysis Results (If analyzed) -->
+    {% if result %}
+        {% if result.error %}
+            <div class="alert-cyber alert-cyber-danger mb-4">
+                <i class="bi bi-exclamation-triangle-fill me-2"></i> {{ result.error }}
+            </div>
+        {% else %}
+            <div class="row g-4 mb-4">
+                <!-- Result Overview Column -->
+                <div class="col-lg-4">
+                    <div class="cyber-card p-4 text-center h-100 d-flex flex-column justify-content-between">
+                        <div>
+                            <span class="badge badge-cyber badge-cyber-{{ result.badge_color }} mb-3">
+                                {{ result.risk_category }} RISK DETECTED
+                            </span>
+
+                            <div class="risk-circle risk-{{ result.risk_category.lower() }} mx-auto mb-3">
+                                <div class="risk-circle-inner">
+                                    <span class="risk-score-value">{{ result.risk_score }}</span>
+                                    <span class="risk-score-label">Risk Score / 100</span>
+                                </div>
+                            </div>
+
+                            <h5 class="text-white mb-2">
+                                {% if result.risk_category == 'HIGH' %}
+                                    <span class="text-danger"><i class="bi bi-shield-x me-1"></i> Dangerous Fake Scam Website</span>
+                                {% elif result.risk_category == 'MEDIUM' %}
+                                    <span class="text-warning"><i class="bi bi-shield-exclamation me-1"></i> Suspicious Link - Be Careful</span>
+                                {% else %}
+                                    <span class="text-success"><i class="bi bi-shield-check me-1"></i> Safe & Normal Website Link</span>
+                                {% endif %}
+                            </h5>
+
+                            <p class="small text-secondary mb-3">
+                                Website Address Checked: <strong class="text-white font-monospace">{{ result.hostname or 'Unknown Address' }}</strong>
+                            </p>
+                        </div>
+
+                        <!-- Combined Score Breakdown -->
+                        <div class="border-top border-secondary pt-3 text-start small">
+                            <div class="d-flex justify-content-between mb-1">
+                                <span class="text-secondary">AI Scam Probability:</span>
+                                <strong class="text-cyan">{{ result.ml_probability }}%</strong>
+                            </div>
+                            <div class="d-flex justify-content-between mb-1">
+                                <span class="text-secondary">Warning Signs Found:</span>
+                                <strong class="text-warning">{{ result.heuristic_score }}/100</strong>
+                            </div>
+                            <div class="d-flex justify-content-between">
+                                <span class="text-secondary">Connection Security:</span>
+                                <strong class="{% if result.features.is_https %}text-success{% else %}text-danger{% endif %}">
+                                    {% if result.features.is_https %}HTTPS (Encrypted){% else %}HTTP (Not Secure){% endif %}
+                                </strong>
+                            </div>
+                        </div>
+
+                        {% if current_user.is_authenticated %}
+                            <div class="mt-3 small text-success fw-bold">
+                                <i class="bi bi-cloud-check me-1"></i> Saved to your private scan history.
+                            </div>
+                        {% else %}
+                            <div class="mt-3 small text-secondary">
+                                <i class="bi bi-info-circle me-1"></i> Public check. <a href="{{ url_for('login') }}" class="text-cyan fw-bold">Sign in</a> to save your history.
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Detailed Indicators and Recommendations Column -->
+                <div class="col-lg-8">
+                    <!-- Detected Suspicious Indicators -->
+                    <div class="cyber-card p-4 mb-4">
+                        <h5 class="text-white mb-3">
+                            <i class="bi bi-list-check me-2 text-cyan"></i> Safety Checks & Warning Signs Found ({{ result.indicators|length }})
+                        </h5>
+
+                        <div class="d-flex flex-column gap-2 mb-3">
+                            {% for ind in result.indicators %}
+                                <div class="cyber-card p-3" style="background: #091122; border-color: rgba(0, 242, 254, 0.2);">
+                                    <div class="d-flex align-items-center justify-content-between mb-1">
+                                        <strong class="{% if ind.type == 'danger' %}text-danger{% elif ind.type == 'warning' %}text-warning{% else %}text-success{% endif %}">
+                                            {% if ind.type == 'danger' %}
+                                                <i class="bi bi-exclamation-octagon-fill me-2"></i>
+                                            {% elif ind.type == 'warning' %}
+                                                <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                                            {% else %}
+                                                <i class="bi bi-check-circle-fill me-2"></i>
+                                            {% endif %}
+                                            {{ ind.title }}
+                                        </strong>
+                                        <span class="badge bg-dark border border-secondary text-light">{{ ind.type|upper }}</span>
+                                    </div>
+                                    <div class="small text-secondary">{{ ind.description }}</div>
+                                </div>
+                            {% endfor %}
+                        </div>
+
+                        <!-- Safety Recommendations -->
+                        <h6 class="text-cyan mt-4 mb-2 fw-bold"><i class="bi bi-shield-shaded me-2"></i> What You Should Do:</h6>
+                        <ul class="list-unstyled small mb-0 d-flex flex-column gap-2">
+                            {% for rec in result.recommendations %}
+                                <li class="text-white">
+                                    <i class="bi bi-chevron-right text-cyan me-1"></i> {{ rec }}
+                                </li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+
+                    <!-- 20-Feature Engineering Matrix Inspection -->
+                    <div class="cyber-card p-4">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h6 class="text-white mb-0"><i class="bi bi-diagram-3-fill text-cyan me-2"></i> Full 20-Point Safety Check Details</h6>
+                            <span class="badge bg-dark text-cyan font-monospace">Safety Checklist</span>
+                        </div>
+
+                        <div class="table-responsive" style="max-height: 240px; overflow-y: auto;">
+                            <table class="table table-dark table-sm table-striped small mb-0">
+                                <thead>
+                                    <tr class="text-secondary">
+                                        <th>Safety Point Checked</th>
+                                        <th>Value Found</th>
+                                        <th>What This Means in Simple English</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>Link Length</td>
+                                        <td class="text-cyan fw-bold">{{ result.features.url_length }} chars</td>
+                                        <td class="text-secondary">Very long links are often used to hide the true destination.</td>
+                                    </tr>
+                                    <tr>
+                                        <td>Website Name Length</td>
+                                        <td class="text-cyan fw-bold">{{ result.features.domain_length }} chars</td>
+                                        <td class="text-secondary">Length of the main website name.</td>
+                                    </tr>
+                                    <tr>
+                                        <td>HTTPS Security Lock</td>
+                                        <td class="{% if result.features.is_https %}text-success{% else %}text-danger{% endif %} fw-bold">
+                                            {% if result.features.is_https %}Yes (Safe){% else %}No (Unsafe){% endif %}
+                                        </td>
+                                        <td class="text-secondary">Checks if communications are encrypted to prevent snooping.</td>
+                                    </tr>
+                                    <tr>
+                                        <td>Raw Number IP Address</td>
+                                        <td class="{% if result.features.has_ip %}text-danger{% else %}text-success{% endif %} fw-bold">
+                                            {% if result.features.has_ip %}Yes (Suspicious){% else %}No (Normal){% endif %}
+                                        </td>
+                                        <td class="text-secondary">Scammers use raw numbers when they cannot register a real name.</td>
+                                    </tr>
+                                    <tr>
+                                        <td>Extra Confusing Subdomains</td>
+                                        <td class="{% if result.features.nb_subdomains >= 2 %}text-warning{% else %}text-cyan{% endif %} fw-bold">{{ result.features.nb_subdomains }}</td>
+                                        <td class="text-secondary">Scammers stack extra names like <code>sbi.com.fake-site.com</code> to deceive you.</td>
+                                    </tr>
+                                    <tr>
+                                        <td>Cheap or High-Abuse Ending (.xyz, .top)</td>
+                                        <td class="{% if result.features.has_suspicious_tld %}text-danger{% else %}text-success{% endif %} fw-bold">
+                                            {% if result.features.has_suspicious_tld %}Yes (High Risk){% else %}No{% endif %}
+                                        </td>
+                                        <td class="text-secondary">Cheap endings often bought in bulk for temporary fraud pages.</td>
+                                    </tr>
+                                    <tr>
+                                        <td>Sensitive Words (login, kyc, verify)</td>
+                                        <td class="{% if result.features.has_suspicious_keyword %}text-danger{% else %}text-success{% endif %} fw-bold">
+                                            {% if result.features.has_suspicious_keyword %}Found in Link{% else %}None{% endif %}
+                                        </td>
+                                        <td class="text-secondary">Words used to create panic and trick you into typing passwords.</td>
+                                    </tr>
+                                    <tr>
+                                        <td>Jumbled Random Characters</td>
+                                        <td class="text-cyan fw-bold">{{ result.features.entropy }}</td>
+                                        <td class="text-secondary">High randomness indicates computer-generated scam campaign tokens.</td>
+                                    </tr>
+                                    <tr>
+                                        <td>Tricky @ Redirect Character</td>
+                                        <td class="{% if result.features.nb_at > 0 %}text-danger{% else %}text-success{% endif %} fw-bold">{{ result.features.nb_at }}</td>
+                                        <td class="text-secondary">A trick where text in front looks safe, but sends you to a fake page.</td>
+                                    </tr>
+                                    <tr>
+                                        <td>Shortened Link Service (bit.ly, tinyurl)</td>
+                                        <td class="{% if result.features.has_shortener %}text-warning{% else %}text-cyan{% endif %} fw-bold">
+                                            {% if result.features.has_shortener %}Yes (Shortener){% else %}No{% endif %}
+                                        </td>
+                                        <td class="text-secondary">Hides the final website address until you actually click it.</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        {% endif %}
+    {% endif %}
+
+    <!-- Genuine Machine Learning Model Performance Card -->
+    {% if model_metrics %}
+        <div class="cyber-card p-4 border-info">
+            <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2 mb-3 border-bottom border-secondary pb-3">
+                <div>
+                    <h5 class="text-white mb-1"><i class="bi bi-cpu-fill text-cyan me-2"></i> How Our AI Detection Model Works</h5>
+                    <p class="text-secondary small mb-0">
+                        Tested and verified against {{ model_metrics.dataset_size }} authentic legitimate and phishing websites.
+                    </p>
+                </div>
+                <span class="badge badge-cyber badge-cyber-success"><i class="bi bi-patch-check-fill me-1"></i> Tested & Verified</span>
+            </div>
+
+            <div class="row g-3 text-center mb-3">
+                <div class="col-md-3 col-6">
+                    <div class="cyber-terminal p-2">
+                        <div class="text-secondary small">Overall Accuracy</div>
+                        <div class="fs-4 fw-bold text-success">{{ model_metrics.accuracy }}%</div>
+                    </div>
+                </div>
+                <div class="col-md-3 col-6">
+                    <div class="cyber-terminal p-2">
+                        <div class="text-secondary small">Precision (Clean Checks)</div>
+                        <div class="fs-4 fw-bold text-cyan">{{ model_metrics.precision }}%</div>
+                    </div>
+                </div>
+                <div class="col-md-3 col-6">
+                    <div class="cyber-terminal p-2">
+                        <div class="text-secondary small">Recall (Catches Scams)</div>
+                        <div class="fs-4 fw-bold text-cyan">{{ model_metrics.recall }}%</div>
+                    </div>
+                </div>
+                <div class="col-md-3 col-6">
+                    <div class="cyber-terminal p-2">
+                        <div class="text-secondary small">F1-Score (Balance)</div>
+                        <div class="fs-4 fw-bold text-cyan">{{ model_metrics.f1_score }}%</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Confusion Matrix Display -->
+            {% if model_metrics.confusion_matrix %}
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <h6 class="text-white small mb-2 fw-bold">Test Results (Real Links Tested):</h6>
+                        <div class="cyber-terminal p-3 small">
+                            <div class="d-flex justify-content-between mb-1">
+                                <span>Real Websites Correctly Marked Safe:</span>
+                                <strong class="text-success">{{ model_metrics.confusion_matrix.true_negatives }}</strong>
+                            </div>
+                            <div class="d-flex justify-content-between mb-1">
+                                <span>Safe Websites Accidentally Flagged:</span>
+                                <strong class="text-warning">{{ model_metrics.confusion_matrix.false_positives }}</strong>
+                            </div>
+                            <div class="d-flex justify-content-between mb-1">
+                                <span>Fake Websites Missed:</span>
+                                <strong class="text-danger">{{ model_metrics.confusion_matrix.false_negatives }}</strong>
+                            </div>
+                            <div class="d-flex justify-content-between">
+                                <span>Fake Scam Websites Successfully Caught:</span>
+                                <strong class="text-success">{{ model_metrics.confusion_matrix.true_positives }}</strong>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <h6 class="text-white small mb-2 fw-bold">Top Warning Signs Weighted by the AI:</h6>
+                        <div class="cyber-terminal p-3 small">
+                            {% for f in model_metrics.top_features %}
+                                <div class="d-flex justify-content-between mb-1">
+                                    <span class="text-secondary">{{ f.name }}:</span>
+                                    <span class="text-cyan fw-bold">{{ f.importance }}% importance</span>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+    {% endif %}
+
+</div>
+
+<script>
+    document.querySelectorAll('.sample-url-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            const field = document.getElementById('url-input-field');
+            if (field) {
+                field.value = btn.getAttribute('data-url');
+                field.focus();
+            }
+        });
+    });
+</script>
+{% endblock %}

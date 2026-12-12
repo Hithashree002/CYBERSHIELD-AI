@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+
+{% block title %}Digital Arrest Scam Awareness - CyberShield AI{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-lg-5 py-4">
+
+    <!-- Header -->
+    <div class="mb-4 border-bottom border-secondary pb-3">
+        <div class="d-flex align-items-center gap-2 mb-1">
+            <span class="badge badge-cyber badge-cyber-danger"><i class="bi bi-shield-slash-fill me-1"></i> Interactive Practice Lab</span>
+            <span class="badge bg-dark text-warning"><i class="bi bi-bell-fill me-1"></i> Public Safety Alert</span>
+        </div>
+        <h2 class="text-white fw-bold mb-1">Digital Arrest Scam Awareness & Practice Lab</h2>
+        <p class="text-secondary small mb-0">
+            Learn how fraudsters use fake police calls and video intimidation to frighten innocent people, and practice the right steps to stay safe.
+        </p>
+    </div>
+
+    <!-- Official Advisory Warning Box -->
+    <div class="cyber-card p-4 mb-4 border-danger" style="background: #380a0a;">
+        <div class="d-flex align-items-start gap-3">
+            <div class="text-danger fs-1"><i class="bi bi-exclamation-triangle-fill"></i></div>
+            <div>
+                <h4 class="text-danger fw-bold mb-2">IMPORTANT WARNING: THERE IS NO "DIGITAL ARREST" UNDER INDIAN LAW</h4>
+                <p class="text-light mb-3" style="font-size: 0.95rem;">
+                    The Ministry of Home Affairs (MHA) and Indian Police have repeatedly confirmed: <strong>There is NO legal concept of "Digital Arrest" in India.</strong> Real police officers, CBI, Customs, and Judges will NEVER arrest anyone over a phone call, Skype, or WhatsApp video call, and they will NEVER ask you to transfer money to prove you are innocent.
+                </p>
+                <div class="row g-2 small text-white mt-1">
+                    <div class="col-md-4">
+                        <i class="bi bi-x-circle-fill text-danger me-1"></i> <strong>No Video Arrests:</strong> Police never conduct arrests on video calls.
+                    </div>
+                    <div class="col-md-4">
+                        <i class="bi bi-x-circle-fill text-danger me-1"></i> <strong>No Secret Escrow Accounts:</strong> The RBI never holds money for criminal cases.
+                    </div>
+                    <div class="col-md-4">
+                        <i class="bi bi-check-circle-fill text-success me-1"></i> <strong>Helpline 1930:</strong> Call 1930 immediately if someone tries this on you.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Interactive Simulator Component -->
+    <div class="row g-4 mb-5">
+        <div class="col-lg-8">
+            <h5 class="text-white mb-3"><i class="bi bi-controller text-cyan me-2"></i> Practice Scenario: What Would You Do?</h5>
+            <div id="arrest-simulator-container">
+                <!-- Injected dynamically by script.js -->
+            </div>
+        </div>
+
+        <!-- Sidebar: How the Scam Works -->
+        <div class="col-lg-4">
+            <div class="cyber-card p-4 mb-4">
+                <h5 class="text-white mb-3"><i class="bi bi-eye-fill text-warning me-2"></i> How This Scam Works (4 Steps)</h5>
+                <div class="small text-secondary d-flex flex-column gap-3">
+                    <div>
+                        <strong class="text-white d-block mb-1">1. The Fake Scare Call:</strong>
+                        You get an urgent call saying a courier package with drugs or fake passports was seized in your name at an airport.
+                    </div>
+                    <div>
+                        <strong class="text-white d-block mb-1">2. Fake Police on Video:</strong>
+                        They transfer you to a video call where someone wearing a fake police uniform sits in front of a fake police backdrop.
+                    </div>
+                    <div>
+                        <strong class="text-white d-block mb-1">3. Creating Fear & Isolation:</strong>
+                        They order you to stay on video call ("Digital Arrest") and threaten you with immediate arrest if you hang up or tell family.
+                    </div>
+                    <div>
+                        <strong class="text-white d-block mb-1">4. The Demand for Money:</strong>
+                        They demand you transfer your bank savings to a "safe government verification account" to clear your name. Once you pay, they disappear.
+                    </div>
+                </div>
+            </div>
+
+            <!-- Golden Rules -->
+            <div class="cyber-card p-4 border-success">
+                <h5 class="text-success mb-3"><i class="bi bi-shield-check me-2"></i> Golden Rules to Stay Safe</h5>
+                <ol class="small text-secondary ps-3 mb-0 d-flex flex-column gap-2">
+                    <li><strong class="text-white">Hang Up Immediately:</strong> You cannot be arrested over a phone or video call. Hang up without fear.</li>
+                    <li><strong class="text-white">Call 1930 (Free Helpline):</strong> If you already transferred money, call 1930 within 2 hours so police can help freeze the transfer.</li>
+                    <li><strong class="text-white">Report on cybercrime.gov.in:</strong> File an online report with the caller's phone number and screenshots.</li>
+                    <li><strong class="text-white">Talk to Your Family:</strong> Never stay silent in fear. Scammers rely on keeping you isolated from loved ones.</li>
+                </ol>
+            </div>
+        </div>
+    </div>
+
+</div>
+{% endblock %}
