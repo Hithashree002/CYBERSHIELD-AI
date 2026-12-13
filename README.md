@@ -172,7 +172,7 @@ http://127.0.0.1:5000
 
 ## 🌐 Production Deployment Guide
 
-### Deploying to Vercel
+### Deploying to Render
 1. Ensure `requirements.txt` contains `gunicorn`.
 2. Set environment variables in your hosting dashboard:
    - `SECRET_KEY`: A strong 64-character random string.
